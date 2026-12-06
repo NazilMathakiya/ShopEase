@@ -214,7 +214,7 @@ Guest cart data is maintained locally. After login, guest cart items are synchro
 
 ## 🌐 Deployment
 
-**Live Application:** Not deployed yet.
+**Live Application:** https://shopease-nazil.vercel.app
 
 ---
 
