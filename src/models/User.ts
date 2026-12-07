@@ -1,4 +1,3 @@
-
 import mongoose, { Schema, type InferSchemaType } from "mongoose";
 
 const userSchema = new Schema(
@@ -18,6 +17,36 @@ const userSchema = new Schema(
     password: {
       type: String,
       select: false,
+    },
+    phone: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    address: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    city: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    state: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    postalCode: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    country: {
+      type: String,
+      default: "India",
+      trim: true,
     },
     image: {
       type: String,

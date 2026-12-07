@@ -1,47 +1,63 @@
+
 import { getServerSession } from "next-auth";
+import { redirect } from "next/navigation";
 
 import authOptions from "@/lib/authOptions";
+import connectToDatabase from "@/lib/mongodb";
+import User from "@/models/User";
+import Order from "@/models/Order";
+import AccountSidebar from "@/components/account/AccountSidebar";
+import ProfileClient from "@/components/account/ProfileClient";
 
 export default async function AccountProfilePage() {
   const session = await getServerSession(authOptions);
-  const user = session?.user;
+
+  if (!session?.user?.id) {
+    redirect("/login?callbackUrl=%2Faccount");
+  }
+
+  await connectToDatabase();
+
+  const user = await User.findById(session.user.id).select(
+    "name email phone address city state postalCode country"
+  );
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  // Get the user's most recent order.
+  const latestOrder = await Order.findOne({
+    user: session.user.id,
+  })
+    .sort({ createdAt: -1 })
+    .select("shippingAddress")
+    .lean();
+
+  const shipping = latestOrder?.shippingAddress;
+
+  // Saved profile values always take priority.
+  // Missing values are filled from the latest order.
+  const profile = {
+    name: user.name || shipping?.name || "",
+    email: user.email || "",
+    phone: user.phone || shipping?.phone || "",
+    address: user.address || shipping?.address || "",
+    city: user.city || shipping?.city || "",
+    state: user.state || shipping?.state || "",
+    postalCode: user.postalCode || shipping?.postalCode || "",
+    country: user.country || shipping?.country || "India",
+  };
 
   return (
-    <div>
-      <div className="mb-6">
-        <p className="text-sm font-medium text-blue-600">Your Account</p>
-        <h1 className="mt-2 text-3xl font-bold text-gray-900">
-          My Profile
-        </h1>
-        <p className="mt-2 text-gray-500">
-          View your ShopEase account information.
-        </p>
+    <main className="min-h-screen w-full bg-gray-50">
+      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-6 px-4 py-6 sm:px-6 sm:py-8 md:grid-cols-[220px_minmax(0,1fr)] lg:gap-8 lg:px-8">
+        <AccountSidebar />
+
+        <section className="min-w-0">
+          <ProfileClient initialProfile={profile} />
+        </section>
       </div>
-
-      <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-        <div className="space-y-5">
-          <div>
-            <p className="text-sm text-gray-500">Full Name</p>
-            <p className="mt-1 font-semibold text-gray-800">
-              {user?.name || "Not available"}
-            </p>
-          </div>
-
-          <div>
-            <p className="text-sm text-gray-500">Email Address</p>
-            <p className="mt-1 font-semibold text-gray-800">
-              {user?.email || "Not available"}
-            </p>
-          </div>
-
-          <div>
-            <p className="text-sm text-gray-500">Account Role</p>
-            <p className="mt-1 font-semibold text-gray-800">
-              {user?.role || "USER"}
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
+    </main>
   );
 }

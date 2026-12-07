@@ -1,4 +1,3 @@
-
 import { z } from "zod";
 
 // Registration validation
@@ -12,6 +11,54 @@ export const registerSchema = z.object({
 export const loginSchema = z.object({
   email: z.string().trim().email("Please enter a valid email"),
   password: z.string().min(1, "Password is required"),
+});
+
+// Profile update validation
+export const profileUpdateSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Name must be at least 2 characters")
+    .max(80, "Name is too long"),
+
+  phone: z
+    .string()
+    .trim()
+    .regex(/^$|^[0-9]{10}$/, "Enter a valid 10-digit phone number"),
+
+  address: z
+    .string()
+    .trim()
+    .max(200, "Address cannot exceed 200 characters"),
+
+  city: z
+    .string()
+    .trim()
+    .max(60, "City cannot exceed 60 characters"),
+
+  state: z
+    .string()
+    .trim()
+    .max(60, "State cannot exceed 60 characters"),
+
+  postalCode: z
+    .string()
+    .trim()
+    .regex(/^$|^[0-9]{6}$/, "Enter a valid 6-digit PIN code"),
+
+  country: z
+    .string()
+    .trim()
+    .max(60, "Country cannot exceed 60 characters"),
+});
+
+// Password change validation
+export const passwordChangeSchema = z.object({
+  currentPassword: z.string().min(1, "Current password is required"),
+  newPassword: z
+    .string()
+    .min(8, "New password must be at least 8 characters")
+    .max(72, "New password is too long"),
 });
 
 // Shipping address validation
@@ -45,5 +92,7 @@ export const productSchema = z.object({
 
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
+export type ProfileUpdateInput = z.infer<typeof profileUpdateSchema>;
+export type PasswordChangeInput = z.infer<typeof passwordChangeSchema>;
 export type ShippingAddressInput = z.infer<typeof shippingAddressSchema>;
 export type ProductInput = z.infer<typeof productSchema>;
