@@ -20,6 +20,9 @@ ShopEase is a full-stack e-commerce web application built with **Next.js, TypeSc
 - **My Orders:** View order history and track order status.
 - **Order Cancellation:** Cancel eligible orders.
 - **Product Reviews:** Submit ratings and comments after an order is delivered.
+- **Profile Management:** Users can view and update their personal information, including name, phone number, and shipping address details.
+- **Automatic Profile Prefilling:** Missing profile details are automatically prefilled using the shipping address from the user's most recent order.
+- **Password Management:** Users can securely change their account password by verifying their current password.
 
 ### ⚙️ Admin Features
 
