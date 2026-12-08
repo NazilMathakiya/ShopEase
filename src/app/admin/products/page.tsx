@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -284,6 +285,40 @@ export default function AdminProductsPage() {
       }
 
       setMessage(result.message);
+      await fetchProducts();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
+    }
+  }
+
+  async function handlePermanentDelete(product: Product) {
+    const confirmed = window.confirm(
+      `PERMANENTLY DELETE "${product.name}"?\n\nThis will remove the product from the database. This action cannot be undone.`
+    );
+
+    if (!confirmed) return;
+
+    setError("");
+    setMessage("");
+
+    try {
+      const response = await fetch(`/api/admin/products/${product._id}`, {
+        method: "DELETE",
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.message || "Failed to permanently delete product"
+        );
+      }
+
+      if (editingProduct?._id === product._id) {
+        resetForm();
+      }
+
+      setMessage(result.message || "Product permanently deleted successfully");
       await fetchProducts();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
@@ -745,6 +780,14 @@ export default function AdminProductsPage() {
                                   Activate
                                 </button>
                               )}
+
+                              <button
+                                type="button"
+                                onClick={() => handlePermanentDelete(product)}
+                                className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-100"
+                              >
+                                Delete
+                              </button>
                             </div>
                           </td>
                         </tr>

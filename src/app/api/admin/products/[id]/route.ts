@@ -1,3 +1,4 @@
+
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import mongoose from "mongoose";
@@ -21,6 +22,7 @@ function revalidateProductPages(id: string) {
   revalidatePath("/products");
   revalidatePath(`/products/${id}`);
   revalidatePath("/categories", "layout");
+  revalidatePath("/admin/products");
 }
 
 export async function PUT(
@@ -158,11 +160,8 @@ export async function DELETE(
 
     await connectToDatabase();
 
-    const product = await Product.findByIdAndUpdate(
-      id,
-      { isActive: false },
-      { new: true }
-    );
+    // Permanently remove the product document from MongoDB.
+    const product = await Product.findByIdAndDelete(id);
 
     if (!product) {
       return NextResponse.json(
@@ -174,13 +173,13 @@ export async function DELETE(
     revalidateProductPages(id);
 
     return NextResponse.json({
-      message: "Product deactivated successfully",
+      message: "Product permanently deleted successfully",
     });
   } catch (error) {
-    console.error("Delete admin product error:", error);
+    console.error("Permanently delete admin product error:", error);
 
     return NextResponse.json(
-      { message: "Failed to deactivate product" },
+      { message: "Failed to permanently delete product" },
       { status: 500 }
     );
   }
