@@ -1,8 +1,10 @@
-# 🛍️ ShopEase
+# 🛍️ ShopEase – Full-Stack E-Commerce Platform
 
-### A Modern Full-Stack E-Commerce Platform
+ShopEase is a modern full-stack e-commerce web application built using Next.js, TypeScript, MongoDB, and Tailwind CSS. It provides a complete online shopping experience with secure authentication, product browsing, cart and wishlist management, checkout, order tracking, reviews, and an admin dashboard.
 
-ShopEase is a full-stack e-commerce web application built with **Next.js, TypeScript, MongoDB, and Tailwind CSS**. It provides a complete online shopping experience with product management, authentication, cart and wishlist functionality, order processing, reviews, and an admin dashboard.
+**Live Website:** [https://shopease-nazil.vercel.app/](https://shopease-nazil.vercel.app/)
+
+**GitHub Repository:** [https://github.com/NazilMathakiya/ShopEase](https://github.com/NazilMathakiya/ShopEase)
 
 ---
 
@@ -10,87 +12,65 @@ ShopEase is a full-stack e-commerce web application built with **Next.js, TypeSc
 
 ### 🛒 Customer Features
 
-- **User Authentication:** Register and log in securely.
-- **Product Browsing:** Explore products with search, category and brand filters.
-- **Product Details:** View product information, pricing, images, and reviews.
-- **Shopping Cart:** Add, remove, and manage product quantities.
-- **Cart Synchronization:** Maintain guest cart data and synchronize it with the user's account after login.
-- **Wishlist:** Save and manage favorite products.
-- **Checkout:** Place orders with shipping information and Cash on Delivery.
+- **User Authentication:** Register and log in using email and password.
+- **Google Authentication:** Sign in using a Google account.
+- **Product Browsing:** Browse products with search, category, and subcategory filters.
+- **Product Details:** View product information, images, prices, stock, and related products.
+- **Shopping Cart:** Add products, update quantities, and remove items.
+- **Cart Synchronization:** Synchronize guest cart items with the authenticated user's cart.
+- **Wishlist:** Add and remove favorite products.
+- **Checkout:** Place orders using Cash on Delivery (COD).
 - **My Orders:** View order history and track order status.
 - **Order Cancellation:** Cancel eligible orders.
-- **Product Reviews:** Submit ratings and comments after an order is delivered.
-- **Profile Management:** Users can view and update their personal information, including name, phone number, and shipping address details.
-- **Automatic Profile Prefilling:** Missing profile details are automatically prefilled using the shipping address from the user's most recent order.
-- **Password Management:** Users can securely change their account password by verifying their current password.
+- **Product Reviews:** Submit ratings and feedback for delivered orders within the permitted review period.
+- **Return Requests:** Request returns for eligible delivered orders.
+- **Profile Management:** View and update personal information and shipping details.
+- **Password Management:** Change the account password securely.
 
 ### ⚙️ Admin Features
 
-- **Admin Dashboard:** Access the administration panel.
-- **Product Management:** Add, update, and delete products.
-- **Order Management:** View customer orders and manage order statuses.
-- **Review Management:** View and delete customer reviews.
-- **Revenue Management:** Track revenue generated from completed orders.
+- **Admin Dashboard:** View important store statistics.
+- **Product Management:** Add, edit, deactivate, and delete products.
+- **Order Management:** View and manage customer orders.
+- **Order Status Management:** Update order statuses according to the order workflow.
+- **Review Management:** View and manage customer reviews.
+- **Return Management:** View and manage customer return requests.
+- **Revenue Management:** Monitor revenue generated from delivered orders and account for refunds.
 
 ### 🔐 Security and Validation
 
-- Role-based access control for users and administrators.
-- Protected admin routes and API endpoints.
-- Server-side input validation.
+- Role-based access control (`USER` and `ADMIN`).
+- Protected admin pages and API endpoints.
+- Secure password hashing using bcrypt.
+- Server-side authorization checks.
+- Input validation using Zod.
 - Authentication-protected customer operations.
-- Form validation and error messages.
+- Environment variables for sensitive configuration.
 
 ---
 
-## 🧰 Tech Stack
+## 🧰 Technology Stack
 
-| Technology | Purpose |
-|---|---|
-| Next.js | Full-stack React framework |
-| TypeScript | Type safety |
-| Tailwind CSS | Styling and responsive UI |
-| MongoDB | Database |
-| Mongoose | MongoDB object modeling |
-| NextAuth.js | Authentication |
-| Zustand | Client-side state management |
-| React | User interface |
-| Node.js | Runtime environment |
-
----
-
-## 📁 Project Structure
-
-```text
-ShopEase/
-├── public/
-├── scripts/
-│   └── seed-products.ts
-├── src/
-│   ├── app/
-│   │   ├── admin/
-│   │   ├── api/
-│   │   ├── cart/
-│   │   ├── checkout/
-│   │   ├── login/
-│   │   ├── orders/
-│   │   ├── products/
-│   │   ├── register/
-│   │   └── wishlist/
-│   ├── components/
-│   ├── lib/
-│   ├── models/
-│   ├── store/
-│   └── types/
-├── .env.example
-├── package.json
-└── README.md
-```
+| Technology      | Purpose                       |
+| --------------- | ----------------------------- |
+| Next.js         | Full-stack React framework    |
+| React           | User interface                |
+| TypeScript      | Type safety                   |
+| Tailwind CSS    | Styling and responsive design |
+| MongoDB         | Database                      |
+| Mongoose        | MongoDB object modeling       |
+| NextAuth.js     | Authentication                |
+| Zustand         | Client-side state management  |
+| Zod             | Schema validation             |
+| React Hook Form | Form management               |
+| bcryptjs        | Password hashing              |
+| Vercel          | Deployment                    |
 
 ---
 
 ## 🚀 Getting Started
 
-Follow these steps to run ShopEase locally.
+Follow these instructions to run ShopEase locally.
 
 ### 1. Clone the Repository
 
@@ -98,7 +78,7 @@ Follow these steps to run ShopEase locally.
 git clone https://github.com/NazilMathakiya/ShopEase.git
 ```
 
-### 2. Navigate to the Project
+### 2. Navigate to the Project Directory
 
 ```bash
 cd ShopEase
@@ -114,7 +94,7 @@ npm install
 
 Create a `.env.local` file in the root directory.
 
-Add the following variables:
+Copy the variables from `.env.example`:
 
 ```env
 MONGODB_URI=your_mongodb_connection_string
@@ -126,15 +106,26 @@ GOOGLE_CLIENT_ID=your_google_client_id
 GOOGLE_CLIENT_SECRET=your_google_client_secret
 ```
 
-Replace the placeholder values with your actual configuration.
+Replace the placeholder values with your own configuration.
 
-### 5. Seed Products
+- `MONGODB_URI`: MongoDB Atlas connection string.
+- `NEXTAUTH_URL`: Application URL.
+- `NEXTAUTH_SECRET`: Secret used by NextAuth.js.
+- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`: Google OAuth credentials.
 
-To insert sample products into the database, run:
+Google OAuth credentials are needed if you want to use Google sign-in locally.
+
+**Important:** Never commit `.env.local` or expose database credentials and authentication secrets publicly.
+
+### 5. Seed Sample Products
+
+Run the following command to insert sample products into MongoDB:
 
 ```bash
 npm run seed
 ```
+
+The seed script checks existing products to avoid unnecessary duplicate insertions.
 
 ### 6. Start the Development Server
 
@@ -142,53 +133,80 @@ npm run seed
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open the application:
+
+```text
+http://localhost:3000
+```
 
 ---
 
-## 📦 Available Scripts
+## 📜 Available Scripts
 
-| Command | Description |
-|---|---|
-| `npm run dev` | Start the development server |
-| `npm run build` | Create a production build |
-| `npm run start` | Start the production server |
-| `npm run lint` | Run ESLint |
-| `npm run seed` | Seed sample products |
-
----
-
-## 👤 User Roles
-
-ShopEase supports two roles:
-
-- **USER:** Can browse products, manage cart and wishlist, place orders, cancel eligible orders, and submit reviews after delivery.
-- **ADMIN:** Can manage products, orders, reviews, and revenue through the admin panel.
-
-Newly registered users receive the default user role. Administrator access is controlled through the user's role in the database.
+| Command         | Description                         |
+| --------------- | ----------------------------------- |
+| `npm run dev`   | Start the development server        |
+| `npm run build` | Create a production build           |
+| `npm run start` | Start the production server         |
+| `npm run lint`  | Run ESLint                          |
+| `npm run seed`  | Insert sample products into MongoDB |
 
 ---
 
-## 📦 Order Management
+## 👥 User Roles and Access Control
 
-The application supports the following order status workflow:
+ShopEase supports two user roles:
 
-| Current Status | Available Next Status |
-|---|---|
-| PENDING / PLACED | CONFIRMED, REJECTED, CANCELLED |
-| CONFIRMED | SHIPPED |
-| SHIPPED | DELIVERED |
-| DELIVERED | Return workflow, where applicable |
+### USER
 
-Customers can cancel eligible orders and request returns according to the implemented order workflow.
+- Browse and search products.
+- Manage shopping cart and wishlist.
+- Place orders.
+- View order history.
+- Cancel eligible orders.
+- Submit product reviews after delivery.
+- Request eligible returns.
+- Manage profile information.
+
+### ADMIN
+
+- Access the admin dashboard.
+- Manage products.
+- Manage customer orders.
+- Update order statuses.
+- Manage customer reviews.
+- Manage return requests.
+- Monitor store revenue.
+
+Newly registered accounts receive the `USER` role by default.
+
+Admin access is assigned and controlled through the database. Users cannot promote themselves to administrators through the website.
+
+---
+
+## 📦 Order Status Workflow
+
+The application supports order status management through the following workflow:
+
+| Current Status | Available Next Status          |
+| -------------- | ------------------------------ |
+| PENDING        | CONFIRMED, REJECTED, CANCELLED |
+| CONFIRMED      | SHIPPED                        |
+| SHIPPED        | DELIVERED                      |
+| DELIVERED      | Eligible return workflow       |
+
+Customers can cancel eligible orders. Return requests are handled separately through the return management workflow.
 
 ---
 
 ## 💰 Revenue Management
 
-- Revenue entries are generated when an order is successfully placed.
-- Revenue records are associated with their respective orders.
-- The admin panel provides revenue information for monitoring sales.
+ShopEase maintains revenue information based on order completion and refunds.
+
+- Revenue is counted when an order reaches the **DELIVERED** status.
+- Pending, rejected, and cancelled orders are not counted as completed sales.
+- Refunds reduce the net revenue.
+- The admin dashboard provides revenue information for store monitoring.
 
 ---
 
@@ -196,36 +214,64 @@ Customers can cancel eligible orders and request returns according to the implem
 
 ShopEase uses **Zustand** for client-side state management.
 
-It manages important application state such as:
+### Why Zustand?
 
-- Shopping cart
-- Wishlist
-- Cart synchronization between guest and authenticated users
+Zustand provides a lightweight way to manage shared client-side application state without requiring unnecessary component wrappers.
 
-Guest cart data is maintained locally. After login, guest cart items are synchronized with the user's database cart.
+### What is managed using Zustand?
+
+- Shopping cart state.
+- Wishlist state.
+- Guest cart persistence and synchronization.
+
+### Why not use Zustand for everything?
+
+Not all application data needs global state.
+
+- Local UI interactions, such as modal visibility and temporary form values, remain in component-level state.
+- Product and order information comes from the backend database.
+- Zustand is used for shared client-side state that needs to be accessed across components.
+
+### Why is a Provider not required?
+
+Zustand stores can be accessed directly through their hooks. Unlike React Context-based state management, a Provider wrapper is not required for the store.
 
 ---
 
-## 🔒 Access Control
+## 🔒 Security
 
-- Customer features require user authentication where necessary.
-- Admin pages and administrative API operations require administrator authorization.
-- Users cannot access administrative operations through normal customer permissions.
-- Sensitive configuration values are stored in environment variables.
+- Passwords are hashed before being stored in MongoDB.
+- Authentication is handled using NextAuth.js.
+- Server-side role checks protect admin operations.
+- Normal users cannot access protected admin functionality.
+- Input data is validated before processing.
+- Sensitive environment variables are not stored in frontend code.
 
 ---
 
 ## 🌐 Deployment
 
-**Live Application:** https://shopease-nazil.vercel.app
+ShopEase is deployed using **Vercel**.
+
+- **Live Application:** [https://shopease-nazil.vercel.app/](https://shopease-nazil.vercel.app/)
+- **Database:** MongoDB Atlas
+- **Repository:** [https://github.com/NazilMathakiya/ShopEase](https://github.com/NazilMathakiya/ShopEase)
+
+The deployed application uses environment variables configured in Vercel for database connectivity and authentication.
 
 ---
 
-## 👨‍💻 Developer
+## 🧪 Admin Test Credentials
 
-**Project:** ShopEase  
-**GitHub Repository:** https://github.com/NazilMathakiya/ShopEase
+The following test account is provided for evaluating the admin functionality.
 
----
+| Field    | Details              |
+| -------- | -------------------- |
+| Email    | `admin@shopease.com` |
+| Password | admin\@123           |
+| Role     | `ADMIN`              |
 
-⭐ If you find this project interesting, feel free to explore the repository!
+**Note:** This is a separate test account created for project evaluation, not personal account credentials.
+
+
+⭐ Thank you for exploring ShopEase!
