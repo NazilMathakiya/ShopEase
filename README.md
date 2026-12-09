@@ -40,28 +40,28 @@ ShopEase is a modern full-stack e-commerce web application built using Next.js, 
 ## 📸 Screenshots
 
 ### Admin Home page
-(./screenshots/admin_home.png)
+![Admin Home Page](./screenshots/admin_home.png)
 
 ### Admin Products Page
-(./screenshots/admin_products.png)
+![Admin Product Page](./screenshots/admin_products.png)
 
 ### Admin Revenue Page
-(./screenshots/admin_revenue.png)
+![Admin Revenue Page](./screenshots/admin_revenue.png)
 
 ### User Home Page
-(./screenshots/user_home.png)
+![User Home Page](./screenshots/user_home.png)
 
 ### User Product Page
-(./screenshots/user_product.png)
+![User Product Page](./screenshots/user_product.png)
 
 ### User Cart Page
-(./screenshots/user_cart.png)
+![User Cart Page](./screenshots/user_cart.png)
 
 ### User Wishlist Page
-(./screenshots/user_wishlist.png)
+![User Wishlist Page](./screenshots/user_wishlist.png)
 
 ### User MyOrder Page
-(./screenshots/user_myorder.png)
+![User MyOrder Page](./screenshots/user_myorder.png)
 
 
 ### 🔐 Security and Validation
