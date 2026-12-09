@@ -15,6 +15,17 @@ import {
   type ShippingAddressInput,
 } from "@/lib/validations";
 
+// Prices are rupees with up to 2 decimals, but JS floats cannot store most of
+// them exactly (e.g. 100.99 + 2547.83 === 2648.8199999999997). Every amount is
+// rounded to whole paise before it is summed or shown.
+function toPaise(amount: number): number {
+  return Math.round(amount * 100);
+}
+
+function formatPrice(amount: number): string {
+  return (toPaise(amount) / 100).toFixed(2);
+}
+
 export default function CheckoutClient() {
   const router = useRouter();
 
@@ -24,10 +35,11 @@ export default function CheckoutClient() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const subtotal = cartItems.reduce(
-    (total, item) => total + item.price * item.quantity,
-    0
-  );
+  const subtotal =
+    cartItems.reduce(
+      (total, item) => total + toPaise(item.price * item.quantity),
+      0
+    ) / 100;
 
   const {
     register,
@@ -215,7 +227,7 @@ export default function CheckoutClient() {
                 </div>
 
                 <p className="font-medium text-gray-800">
-                  ₹{item.price * item.quantity}
+                  ₹{formatPrice(item.price * item.quantity)}
                 </p>
               </div>
             ))}
@@ -223,7 +235,7 @@ export default function CheckoutClient() {
             <div className="mt-5 border-t border-gray-200 pt-4">
               <div className="flex justify-between text-gray-600">
                 <span>Subtotal</span>
-                <span>₹{subtotal}</span>
+                <span>₹{formatPrice(subtotal)}</span>
               </div>
 
               <div className="mt-2 flex justify-between text-gray-600">
@@ -233,7 +245,7 @@ export default function CheckoutClient() {
 
               <div className="mt-4 flex justify-between text-lg font-bold text-black">
                 <span>Total</span>
-                <span>₹{subtotal}</span>
+                <span>₹{formatPrice(subtotal)}</span>
               </div>
             </div>
           </section>

@@ -14,6 +14,10 @@ type Product = {
   description: string;
   images: string[];
   stock: number;
+  variants: {
+    name: string;
+    options: string[];
+  }[];
 };
 
 type Pagination = {
@@ -425,7 +429,12 @@ export default function ProductListingClient({
                 key={product._id}
                 product={product}
                 isWishlisted={wishlist.includes(product._id)}
-                onAddToCart={() =>
+                onAddToCart={() => {
+                  if (product.variants?.length > 0) {
+                    window.location.href = `/products/${product._id}`;
+                    return;
+                  }
+
                   addToCart({
                     productId: product._id,
                     name: product.name,
@@ -433,8 +442,9 @@ export default function ProductListingClient({
                     image: product.images?.[0] || "📦",
                     variant: "",
                     quantity: 1,
-                  })
-                }
+                    stock: product.stock,
+                  });
+                }}
                 onToggleWishlist={() => toggleWishlist(product._id)}
               />
             ))}

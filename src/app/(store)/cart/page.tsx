@@ -5,6 +5,17 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import useCartStore from "@/store/useCartStore";
 
+// Prices are rupees with up to 2 decimals, but JS floats cannot store most of
+// them exactly (e.g. 100.99 + 2547.83 === 2648.8199999999997). Every amount is
+// rounded to whole paise before it is summed or shown.
+function toPaise(amount: number): number {
+  return Math.round(amount * 100);
+}
+
+function formatPrice(amount: number): string {
+  return (toPaise(amount) / 100).toFixed(2);
+}
+
 function CartProductImage({ image, name }: { image: string; name: string }) {
   const [imageError, setImageError] = useState(false);
 
@@ -77,10 +88,11 @@ export default function CartPage() {
     };
   }, [cartItems, setItemStock]);
 
-  const totalPrice = cartItems.reduce(
-    (total, item) => total + item.price * item.quantity,
-    0
-  );
+  const totalPrice =
+    cartItems.reduce(
+      (total, item) => total + toPaise(item.price * item.quantity),
+      0
+    ) / 100;
 
   return (
     <main className="min-h-screen bg-gray-50 px-6 py-10">
@@ -121,7 +133,7 @@ export default function CartPage() {
                         {item.name}
                       </h2>
 
-                      <p className="mt-1 text-blue-600">₹{item.price}</p>
+                      <p className="mt-1 text-blue-600">₹{formatPrice(item.price)}</p>
 
                       {item.variant && (
                         <p className="mt-1 text-sm text-gray-500">
@@ -204,7 +216,7 @@ export default function CartPage() {
                   </div>
 
                   <p className="font-bold text-gray-800">
-                    ₹{item.price * item.quantity}
+                    ₹{formatPrice(item.price * item.quantity)}
                   </p>
                 </div>
               ))}
@@ -217,7 +229,7 @@ export default function CartPage() {
 
               <div className="flex justify-between text-xl font-bold text-black">
                 <span>Total:</span>
-                <span>₹{totalPrice}</span>
+                <span>₹{formatPrice(totalPrice)}</span>
               </div>
 
               <Link

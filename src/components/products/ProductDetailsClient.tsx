@@ -52,6 +52,7 @@ export default function ProductDetailsClient({
   const [reviews, setReviews] = useState(initialReviews);
 
   const [selectedVariant, setSelectedVariant] = useState("");
+  const [variantError, setVariantError] = useState("");
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [imageError, setImageError] = useState(false);
   const [quantity, setQuantity] = useState(1);
@@ -207,6 +208,58 @@ export default function ProductDetailsClient({
     );
   }
 
+  function handleVariantChange(
+    variantName: string,
+    selectedValue: string
+  ) {
+    const current = selectedVariant
+      .split(" | ")
+      .filter(
+        (item) => !item.startsWith(`${variantName}:`)
+      );
+
+    if (selectedValue) {
+      current.push(`${variantName}: ${selectedValue}`);
+    }
+
+    setSelectedVariant(current.join(" | "));
+    setVariantError("");
+  }
+
+  function handleAddToCart() {
+    const selectedItems = selectedVariant
+      ? selectedVariant.split(" | ")
+      : [];
+
+    const missingVariants = product.variants.filter(
+      (variant) =>
+        !selectedItems.some((item) =>
+          item.startsWith(`${variant.name}:`)
+        )
+    );
+
+    if (missingVariants.length > 0) {
+      setVariantError(
+        `Please select ${missingVariants
+          .map((variant) => variant.name)
+          .join(" and ")} before adding to cart.`
+      );
+      return;
+    }
+
+    setVariantError("");
+
+    addToCart({
+      productId: product._id,
+      name: product.name,
+      price: product.price,
+      image: productImages[0] || "📦",
+      variant: selectedVariant,
+      quantity,
+      stock: product.stock,
+    });
+  }
+
   return (
     <main className="min-h-screen bg-gray-50 px-4 py-8 sm:px-8 sm:py-12">
       <Link
@@ -323,8 +376,7 @@ export default function ProductDetailsClient({
           </div>
 
           <p className="mt-4 text-2xl font-bold text-blue-600">
-            ₹{product.price}
-          </p>
+₹{product.price.toFixed(2)}          </p>
 
           <p className="mt-5 leading-7 text-gray-600">
             {product.description}
@@ -357,36 +409,36 @@ export default function ProductDetailsClient({
                     )
                     ?.split(": ")[1] || ""
                 }
-                onChange={(event) => {
-                  const current = selectedVariant
-                    .split(" | ")
-                    .filter(
-                      (item) =>
-                        !item.startsWith(`${variant.name}:`)
-                    );
-
-                  if (event.target.value) {
-                    current.push(
-                      `${variant.name}: ${event.target.value}`
-                    );
-                  }
-
-                  setSelectedVariant(current.join(" | "));
-                }}
-                className="w-full rounded-lg border p-2"
+                onChange={(event) =>
+                  handleVariantChange(
+                    variant.name,
+                    event.target.value
+                  )
+                }
+                className="w-full rounded-lg border border-gray-300 bg-white p-2 text-black focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
               >
-                <option value="">
+                <option value="" className="bg-white text-black">
                   Choose {variant.name}
                 </option>
 
                 {variant.options.map((option) => (
-                  <option key={option} value={option}>
+                  <option
+                    key={option}
+                    value={option}
+                    className="bg-white text-black"
+                  >
                     {option}
                   </option>
                 ))}
               </select>
             </div>
           ))}
+
+          {variantError && (
+            <p className="mt-3 text-sm font-medium text-red-600">
+              {variantError}
+            </p>
+          )}
 
           {/* Quantity selector */}
           <div className="mt-6">
@@ -436,17 +488,7 @@ export default function ProductDetailsClient({
 
           <button
             type="button"
-            onClick={() =>
-              addToCart({
-                productId: product._id,
-                name: product.name,
-                price: product.price,
-                image: productImages[0] || "📦",
-                variant: selectedVariant,
-                quantity,
-                stock: product.stock,
-              })
-            }
+            onClick={handleAddToCart}
             disabled={product.stock <= 0}
             className="mt-8 w-full rounded-lg bg-blue-600 py-3 font-semibold text-white hover:bg-blue-700 disabled:bg-gray-400"
           >

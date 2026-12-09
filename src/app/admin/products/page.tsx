@@ -13,6 +13,7 @@ import {
 } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { useForm } from "react-hook-form";
+import type { FieldErrors } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
@@ -63,6 +64,96 @@ const inputClass =
 
 const PAGE_SIZE = 8;
 
+/**
+ * Converts comma-separated variant text into the existing
+ * database format:
+ *
+ * Size: S, M, L
+ * Color: Black, White
+ */
+function parseVariantsInput(
+  value: string
+): ProductInput["variants"] {
+  if (!value.trim()) {
+    return [];
+  }
+
+  return value
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const separatorIndex = line.indexOf(":");
+
+      if (separatorIndex === -1) {
+        throw new Error(
+          `Invalid variant line: "${line}". Use the format: Size: S, M, L`
+        );
+      }
+
+      const name = line.slice(0, separatorIndex).trim();
+      const optionsText = line.slice(separatorIndex + 1).trim();
+
+      const options = optionsText
+        .split(",")
+        .map((option) => option.trim())
+        .filter(Boolean);
+
+      if (!name) {
+        throw new Error(
+          `Variant name is missing in "${line}".`
+        );
+      }
+
+      if (options.length === 0) {
+        throw new Error(
+          `Please add at least one option for "${name}".`
+        );
+      }
+
+      return {
+        name,
+        options,
+      };
+    });
+}
+
+function formatVariantsInput(
+  variants: { name: string; options: string[] }[]
+): string {
+  return (variants || [])
+    .map(
+      (variant) =>
+        `${variant.name}: ${(variant.options || []).join(", ")}`
+    )
+    .join("\n");
+}
+
+/**
+ * Reads nested React Hook Form errors.
+ * This is important for array fields such as images.
+ */
+function collectErrorMessages(value: unknown): string[] {
+  if (!value || typeof value !== "object") {
+    return [];
+  }
+
+  const record = value as Record<string, unknown>;
+  const messages: string[] = [];
+
+  if (typeof record.message === "string") {
+    messages.push(record.message);
+  }
+
+  for (const [key, child] of Object.entries(record)) {
+    if (key === "root" || /^\d+$/.test(key)) {
+      messages.push(...collectErrorMessages(child));
+    }
+  }
+
+  return [...new Set(messages)];
+}
+
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -71,7 +162,7 @@ export default function AdminProductsPage() {
   const [message, setMessage] = useState("");
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [imageUrls, setImageUrls] = useState("");
-  const [variantsJson, setVariantsJson] = useState("[]");
+  const [variantsText, setVariantsText] = useState("");
 
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
@@ -162,7 +253,7 @@ export default function AdminProductsPage() {
   function resetForm() {
     reset(emptyForm);
     setImageUrls("");
-    setVariantsJson("[]");
+    setVariantsText("");
     setEditingProduct(null);
   }
 
@@ -182,7 +273,7 @@ export default function AdminProductsPage() {
     });
 
     setImageUrls((product.images || []).join(", "));
-    setVariantsJson(JSON.stringify(product.variants || [], null, 2));
+    setVariantsText(formatVariantsInput(product.variants || []));
 
     setError("");
     setMessage("");
@@ -196,13 +287,7 @@ export default function AdminProductsPage() {
     setMessage("");
 
     try {
-      let variants: ProductInput["variants"];
-
-      try {
-        variants = JSON.parse(variantsJson) as ProductInput["variants"];
-      } catch {
-        throw new Error("Variants must contain valid JSON.");
-      }
+      const variants = parseVariantsInput(variantsText);
 
       const payload: ProductInput = {
         ...data,
@@ -237,6 +322,30 @@ export default function AdminProductsPage() {
     } finally {
       setSaving(false);
     }
+  }
+
+  function onInvalid(formErrors: FieldErrors<ProductFormInput>) {
+    console.log("PRODUCT FORM VALIDATION ERRORS:", formErrors);
+    console.log("IMAGES FIELD ERROR:", formErrors.images);
+
+    const validationMessages = Object.entries(formErrors).map(
+      ([field, fieldError]) => {
+        const messages = collectErrorMessages(fieldError);
+
+        return `${field}: ${
+          messages.length > 0
+            ? messages.join(", ")
+            : "Invalid value"
+        }`;
+      }
+    );
+
+    setMessage("");
+    setError(
+      validationMessages.length > 0
+        ? `Please correct the following product details:\n${validationMessages.join("\n")}`
+        : "Please check the product details and try again."
+    );
   }
 
   async function handleDeactivate(product: Product) {
@@ -390,10 +499,30 @@ export default function AdminProductsPage() {
         )}
 
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard label="Total products" value={products.length} detail="All listed products" icon="▦" />
-          <StatCard label="Active products" value={activeProducts} detail="Currently available" icon="✓" />
-          <StatCard label="Low stock" value={lowStockProducts} detail="5 or fewer units" icon="!" />
-          <StatCard label="Inactive products" value={inactiveProducts} detail="Deactivated products" icon="◷" />
+          <StatCard
+            label="Total products"
+            value={products.length}
+            detail="All listed products"
+            icon="▦"
+          />
+          <StatCard
+            label="Active products"
+            value={activeProducts}
+            detail="Currently available"
+            icon="✓"
+          />
+          <StatCard
+            label="Low stock"
+            value={lowStockProducts}
+            detail="5 or fewer units"
+            icon="!"
+          />
+          <StatCard
+            label="Inactive products"
+            value={inactiveProducts}
+            detail="Deactivated products"
+            icon="◷"
+          />
         </section>
 
         <section
@@ -410,7 +539,7 @@ export default function AdminProductsPage() {
           </div>
 
           <form
-            onSubmit={handleSubmit(onSubmit)}
+            onSubmit={handleSubmit(onSubmit, onInvalid)}
             noValidate
             className="space-y-6 p-6"
           >
@@ -419,19 +548,38 @@ export default function AdminProductsPage() {
 
               <div className="grid gap-5 md:grid-cols-2">
                 <FormField label="Product name" error={errors.name?.message}>
-                  <input {...register("name")} placeholder="Product name" className={inputClass} />
+                  <input
+                    {...register("name")}
+                    placeholder="Product name"
+                    className={inputClass}
+                  />
                 </FormField>
 
                 <FormField label="Brand" error={errors.brand?.message}>
-                  <input {...register("brand")} placeholder="Brand name" className={inputClass} />
+                  <input
+                    {...register("brand")}
+                    placeholder="Brand name"
+                    className={inputClass}
+                  />
                 </FormField>
 
                 <FormField label="Category" error={errors.category?.message}>
-                  <input {...register("category")} placeholder="Category" className={inputClass} />
+                  <input
+                    {...register("category")}
+                    placeholder="Category"
+                    className={inputClass}
+                  />
                 </FormField>
 
-                <FormField label="Subcategory" error={errors.subCategory?.message}>
-                  <input {...register("subCategory")} placeholder="Subcategory" className={inputClass} />
+                <FormField
+                  label="Subcategory"
+                  error={errors.subCategory?.message}
+                >
+                  <input
+                    {...register("subCategory")}
+                    placeholder="Subcategory"
+                    className={inputClass}
+                  />
                 </FormField>
               </div>
             </div>
@@ -453,7 +601,10 @@ export default function AdminProductsPage() {
                   />
                 </FormField>
 
-                <FormField label="Stock quantity" error={errors.stock?.message}>
+                <FormField
+                  label="Stock quantity"
+                  error={errors.stock?.message}
+                >
                   <input
                     {...register("stock", { valueAsNumber: true })}
                     type="number"
@@ -470,7 +621,10 @@ export default function AdminProductsPage() {
               <h3 className="mb-4 text-sm font-semibold">Product content</h3>
 
               <div className="space-y-5">
-                <FormField label="Description" error={errors.description?.message}>
+                <FormField
+                  label="Description"
+                  error={errors.description?.message}
+                >
                   <textarea
                     {...register("description")}
                     rows={4}
@@ -481,7 +635,11 @@ export default function AdminProductsPage() {
 
                 <FormField
                   label="Product image URLs"
-                  error={errors.images?.message}
+                  error={
+                    errors.images?.message ||
+                    (errors.images as { root?: { message?: string } } | undefined)
+                      ?.root?.message
+                  }
                 >
                   <textarea
                     value={imageUrls}
@@ -491,8 +649,14 @@ export default function AdminProductsPage() {
 
                       setValue(
                         "images",
-                        value.split(",").map((image) => image.trim()).filter(Boolean),
-                        { shouldValidate: true }
+                        value
+                          .split(",")
+                          .map((image) => image.trim())
+                          .filter(Boolean),
+                        {
+                          shouldValidate: true,
+                          shouldDirty: true,
+                        }
                       );
                     }}
                     rows={2}
@@ -504,31 +668,26 @@ export default function AdminProductsPage() {
                   </p>
                 </FormField>
 
-                <FormField label="Variants (JSON)">
+                <FormField label="Product variants">
                   <textarea
-                    value={variantsJson}
-                    onChange={(event) => {
-                      setVariantsJson(event.target.value);
-
-                      try {
-                        const parsed = JSON.parse(
-                          event.target.value
-                        ) as ProductFormInput["variants"];
-
-                        setValue("variants", parsed, {
-                          shouldValidate: true,
-                        });
-                      } catch {
-                        // JSON is checked again before submission.
-                      }
-                    }}
-                    rows={5}
-                    className={`${inputClass} font-mono`}
-                    placeholder='[{"name":"Size","options":["S","M","L"]}]'
+                    value={variantsText}
+                    onChange={(event) =>
+                      setVariantsText(event.target.value)
+                    }
+                    rows={4}
+                    className={inputClass}
+                    placeholder={
+                      "Size: S, M, L, XL\nColor: Black, White, Blue"
+                    }
                   />
-                  <p className="mt-2 text-xs text-slate-400">
-                    Example:{" "}
-                    <code>{'[{"name":"Size","options":["S","M","L"]}]'}</code>
+
+                  <p className="mt-2 text-xs text-slate-500">
+                    Enter one variant per line. Write the variant name,
+                    followed by a colon and comma-separated options.
+                  </p>
+
+                  <p className="mt-1 text-xs text-slate-400">
+                    Example: Size: S, M, L · Color: Black, White
                   </p>
                 </FormField>
               </div>
@@ -799,7 +958,8 @@ export default function AdminProductsPage() {
 
               <div className="flex flex-col gap-4 border-t border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-sm text-slate-500">
-                  Showing <strong>{firstResult}</strong>–<strong>{lastResult}</strong> of{" "}
+                  Showing <strong>{firstResult}</strong>–
+                  <strong>{lastResult}</strong> of{" "}
                   <strong>{filteredProducts.length}</strong> products
                 </p>
 

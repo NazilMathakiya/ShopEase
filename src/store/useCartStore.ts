@@ -30,6 +30,10 @@ type CartStore = {
   toggleWishlist: (productId: string) => void;
 };
 
+function normalizePrice(price: number): number {
+  return Math.round((Number(price) + Number.EPSILON) * 100) / 100;
+}
+
 const useCartStore = create<CartStore>()(
   persist(
     (set) => ({
@@ -38,6 +42,11 @@ const useCartStore = create<CartStore>()(
 
       addToCart: (item) =>
         set((state) => {
+          const normalizedItem = {
+            ...item,
+            price: normalizePrice(item.price),
+          };
+
           const existingItem = state.cartItems.find(
             (cartItem) =>
               cartItem.productId === item.productId &&
@@ -61,6 +70,7 @@ const useCartStore = create<CartStore>()(
                   cartItem.variant === item.variant
                     ? {
                         ...cartItem,
+                        price: normalizePrice(cartItem.price),
                         stock: availableStock,
                         quantity: Math.min(
                           availableStock,
@@ -76,7 +86,7 @@ const useCartStore = create<CartStore>()(
               cartItems: [
                 ...state.cartItems,
                 {
-                  ...item,
+                  ...normalizedItem,
                   stock: availableStock,
                   quantity: Math.min(item.quantity, availableStock),
                 },
@@ -91,6 +101,7 @@ const useCartStore = create<CartStore>()(
                 cartItem.variant === item.variant
                   ? {
                       ...cartItem,
+                      price: normalizePrice(cartItem.price),
                       quantity: cartItem.quantity + item.quantity,
                     }
                   : cartItem
@@ -99,7 +110,7 @@ const useCartStore = create<CartStore>()(
           }
 
           return {
-            cartItems: [...state.cartItems, item],
+            cartItems: [...state.cartItems, normalizedItem],
           };
         }),
 
@@ -149,6 +160,11 @@ const useCartStore = create<CartStore>()(
           const mergedItems = [...state.cartItems];
 
           items.forEach((newItem) => {
+            const normalizedItem = {
+              ...newItem,
+              price: normalizePrice(newItem.price),
+            };
+
             const existingIndex = mergedItems.findIndex(
               (item) =>
                 item.productId === newItem.productId &&
@@ -164,6 +180,7 @@ const useCartStore = create<CartStore>()(
 
               mergedItems[existingIndex] = {
                 ...existingItem,
+                price: normalizePrice(existingItem.price),
                 stock,
                 quantity:
                   typeof stock === "number" && stock > 0
@@ -175,7 +192,7 @@ const useCartStore = create<CartStore>()(
               };
             } else {
               mergedItems.push({
-                ...newItem,
+                ...normalizedItem,
                 quantity:
                   typeof newItem.stock === "number" && newItem.stock > 0
                     ? Math.min(newItem.quantity, newItem.stock)
@@ -196,6 +213,21 @@ const useCartStore = create<CartStore>()(
     }),
     {
       name: "ecommerce-store",
+
+      merge: (persistedState, currentState) => {
+        const persisted = persistedState as Partial<CartStore>;
+
+        return {
+          ...currentState,
+          ...persisted,
+          cartItems: Array.isArray(persisted.cartItems)
+            ? persisted.cartItems.map((item) => ({
+                ...item,
+                price: normalizePrice(item.price),
+              }))
+            : currentState.cartItems,
+        };
+      },
     }
   )
 );

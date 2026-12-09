@@ -63,7 +63,18 @@ export async function GET(request: Request) {
       limit,
     });
 
-    return NextResponse.json(result);
+    const products = result.products.map((product) => ({
+      ...product,
+      variants: (product.variants || []).map((variant) => ({
+        name: variant.name,
+        options: variant.options || [],
+      })),
+    }));
+
+    return NextResponse.json({
+      ...result,
+      products,
+    });
   } catch (error) {
     console.error("Products API error:", error);
 
