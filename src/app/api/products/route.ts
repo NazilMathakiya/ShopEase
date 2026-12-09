@@ -65,8 +65,10 @@ export async function GET(request: Request) {
 
     const products = result.products.map((product) => ({
       ...product,
-      variants: (product.variants || []).map((variant) => ({
-        name: variant.name,
+variants: (product.variants || []).map((variant: {
+  name: string;
+  options: string[];
+}) => ({        name: variant.name,
         options: variant.options || [],
       })),
     }));

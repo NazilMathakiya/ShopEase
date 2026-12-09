@@ -79,8 +79,10 @@ export default async function ProductsPage({
     description: product.description,
     images: product.images || [],
     stock: product.stock,
-    variants: (product.variants || []).map((variant) => ({
-      name: variant.name,
+variants: (product.variants || []).map((variant: {
+  name: string;
+  options: string[];
+}) => ({      name: variant.name,
       options: variant.options || [],
     })),
   }));
