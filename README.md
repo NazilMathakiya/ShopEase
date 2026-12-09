@@ -39,24 +39,30 @@ ShopEase is a modern full-stack e-commerce web application built using Next.js, 
 
 ## 📸 Screenshots
 
-### Homepage
-![ELORA Homepage](./screenshots/admin_home.png)
+### Admin Home page
+(./screenshots/admin_home.png)
 
-### Products Page
-![Products Page](./screenshots/products.png.png)
+### Admin Products Page
+(./screenshots/admin_products.png)
 
-### Product Details
-![Product Details](./screenshots/product-details.png.png)
+### Admin Revenue Page
+(./screenshots/admin_revenue.png)
 
-### Cart and Checkout
-![Cart and Checkout](./screenshots/cart-checkout.png.png)
+### User Home Page
+(./screenshots/user_home.png)
 
-### My Orders
-![My Orders](./screenshots/my-orders.png.png)
+### User Product Page
+(./screenshots/user_product.png)
 
-### Admin Dashboard
-![Admin Dashboard](./screenshots/admin-dashboard.png.png)
-  
+### User Cart Page
+(./screenshots/user_cart.png)
+
+### User Wishlist Page
+(./screenshots/user_wishlist.png)
+
+### User MyOrder Page
+(./screenshots/user_myorder.png)
+
 
 ### 🔐 Security and Validation
 
