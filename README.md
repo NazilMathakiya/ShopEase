@@ -36,32 +36,41 @@ ShopEase is a modern full-stack e-commerce web application built using Next.js, 
 - **Review Management:** View and manage customer reviews.
 - **Return Management:** View and manage customer return requests.
 - **Revenue Management:** Monitor revenue generated from delivered orders and account for refunds.
+  
 
 ## 📸 Screenshots
 
 ### Admin Home page
 ![Admin Home Page](./screenshots/admin_home.png)
 
+
 ### Admin Products Page
-![Admin Product Page](./screenshots/admin_products.png)
+![Admin Product Page](./screenshots/admin_product.png)
+
 
 ### Admin Revenue Page
 ![Admin Revenue Page](./screenshots/admin_revenue.png)
 
+
 ### User Home Page
 ![User Home Page](./screenshots/user_home.png)
+
 
 ### User Product Page
 ![User Product Page](./screenshots/user_product.png)
 
+
 ### User Cart Page
 ![User Cart Page](./screenshots/user_cart.png)
+
 
 ### User Wishlist Page
 ![User Wishlist Page](./screenshots/user_wishlist.png)
 
+
 ### User MyOrder Page
 ![User MyOrder Page](./screenshots/user_myorder.png)
+
 
 
 ### 🔐 Security and Validation
