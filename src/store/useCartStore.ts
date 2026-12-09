@@ -12,11 +12,18 @@ export type CartItem = {
   stock?: number;
 };
 
+type CartToast = {
+  id: number;
+  message: string;
+};
+
 type CartStore = {
   cartItems: CartItem[];
   wishlist: string[];
+  cartToast: CartToast | null;
 
   addToCart: (item: CartItem) => void;
+  clearCartToast: (id: number) => void;
   removeFromCart: (productId: string, variant: string) => void;
   updateQuantity: (
     productId: string,
@@ -30,6 +37,8 @@ type CartStore = {
   toggleWishlist: (productId: string) => void;
 };
 
+let cartToastSequence = 0;
+
 function normalizePrice(price: number): number {
   return Math.round((Number(price) + Number.EPSILON) * 100) / 100;
 }
@@ -39,6 +48,7 @@ const useCartStore = create<CartStore>()(
     (set) => ({
       cartItems: [],
       wishlist: [],
+      cartToast: null,
 
       addToCart: (item) =>
         set((state) => {
@@ -60,12 +70,18 @@ const useCartStore = create<CartStore>()(
 
           if (typeof availableStock === "number") {
             if (availableStock <= 0) {
-              return { cartItems: state.cartItems };
+              return state;
             }
 
-            if (existingItem) {
-              return {
-                cartItems: state.cartItems.map((cartItem) =>
+            if (
+              existingItem &&
+              existingItem.quantity >= availableStock
+            ) {
+              return state;
+            }
+
+            const updatedCartItems = existingItem
+              ? state.cartItems.map((cartItem) =>
                   cartItem.productId === item.productId &&
                   cartItem.variant === item.variant
                     ? {
@@ -78,25 +94,27 @@ const useCartStore = create<CartStore>()(
                         ),
                       }
                     : cartItem
-                ),
-              };
-            }
+                )
+              : [
+                  ...state.cartItems,
+                  {
+                    ...normalizedItem,
+                    stock: availableStock,
+                    quantity: Math.min(item.quantity, availableStock),
+                  },
+                ];
 
             return {
-              cartItems: [
-                ...state.cartItems,
-                {
-                  ...normalizedItem,
-                  stock: availableStock,
-                  quantity: Math.min(item.quantity, availableStock),
-                },
-              ],
+              cartItems: updatedCartItems,
+              cartToast: {
+                id: ++cartToastSequence,
+                message: "Product added to cart successfully!",
+              },
             };
           }
 
-          if (existingItem) {
-            return {
-              cartItems: state.cartItems.map((cartItem) =>
+          const updatedCartItems = existingItem
+            ? state.cartItems.map((cartItem) =>
                 cartItem.productId === item.productId &&
                 cartItem.variant === item.variant
                   ? {
@@ -105,14 +123,23 @@ const useCartStore = create<CartStore>()(
                       quantity: cartItem.quantity + item.quantity,
                     }
                   : cartItem
-              ),
-            };
-          }
+              )
+            : [...state.cartItems, normalizedItem];
 
           return {
-            cartItems: [...state.cartItems, normalizedItem],
+            cartItems: updatedCartItems,
+            cartToast: {
+              id: ++cartToastSequence,
+              message: "Product added to cart successfully!",
+            },
           };
         }),
+
+      clearCartToast: (id) =>
+        set((state) => ({
+          cartToast:
+            state.cartToast?.id === id ? null : state.cartToast,
+        })),
 
       removeFromCart: (productId, variant) =>
         set((state) => ({
@@ -153,7 +180,11 @@ const useCartStore = create<CartStore>()(
           ),
         })),
 
-      clearCart: () => set({ cartItems: [] }),
+      clearCart: () =>
+        set({
+          cartItems: [],
+          cartToast: null,
+        }),
 
       mergeCartItems: (items) =>
         set((state) => {
@@ -214,12 +245,18 @@ const useCartStore = create<CartStore>()(
     {
       name: "ecommerce-store",
 
+      partialize: (state) => ({
+        cartItems: state.cartItems,
+        wishlist: state.wishlist,
+      }),
+
       merge: (persistedState, currentState) => {
         const persisted = persistedState as Partial<CartStore>;
 
         return {
           ...currentState,
           ...persisted,
+          cartToast: null,
           cartItems: Array.isArray(persisted.cartItems)
             ? persisted.cartItems.map((item) => ({
                 ...item,
